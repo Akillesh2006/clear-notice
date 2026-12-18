@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clear Notice: understand any notice</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <h1>Clear Notice</h1>
+  <p>Paste a confusing notice. Get what it means, when it is due and what to do.</p>
+</header>
+<main id="main">
+  <form id="form">
+    <label for="notice">Notice text</label>
+    <p id="hint" class="hint">Up to 6000 characters. Remove private details first: the text is sent to Google's Gemini AI.</p>
+    <textarea id="notice" rows="10" maxlength="6000" aria-describedby="hint" required></textarea>
+    <div class="row">
+      <fieldset>
+        <legend>Explain in</legend>
+        <label><input type="radio" name="language" value="en" checked> English</label>
+        <label><input type="radio" name="language" value="ta"> <span lang="ta">தமிழ்</span></label>
+      </fieldset>
+      <button type="submit" class="primary">Make it clear</button>
+      <button type="button" id="sample">Try an example</button>
+    </div>
+  </form>
+
+  <p id="status" role="status"></p>
+
+  <section id="output" hidden aria-labelledby="output-title">
+    <h2 id="output-title" tabindex="-1">Your clear version</h2>
+    <p class="hint">AI can be wrong. Press "Show source" to check a point against the notice.</p>
+    <div class="row">
+      <button type="button" id="speak">Read aloud</button>
+      <button type="button" id="easy" aria-pressed="false">Easy reading</button>
+    </div>
+    <div id="points"></div>
+    <h3>Original notice</h3>
+    <ol id="original"></ol>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
