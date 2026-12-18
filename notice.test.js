@@ -17,6 +17,35 @@ test('invented sources are dropped and invented numbers flagged', () => {
   assert.equal(out.summary.length, 0);
   assert.equal(out.deadlines[0].unverified, true);
   assert.equal(out.deadlines[0].date, '');
+  assert.deepEqual(out.applies_to, []);
+  assert.deepEqual(out.missing, []);
+});
+test('applies_to, action who/documents, and missing items are validated and capped', () => {
+  const sentences = [
+    'Only eligible candidates with 75% attendance may apply.',
+    'Submit Form B and fee receipt.',
+  ];
+  const out = checkResult({
+    applies_to: [
+      { text: 'Eligible candidates with 75% attendance.', sources: [1] },
+      { text: 'Eligible candidates with 80% attendance.', sources: [1] },
+      { text: 'Hallucinated group.', sources: [5] },
+    ],
+    summary: [{ text: 'Summary.', sources: [1] }],
+    actions: [
+      { text: 'Submit Form B.', sources: [2], who: '  Eligible candidates  ', documents: ['Form B', '', 42, '  Fee receipt '] },
+      { text: 'Check notice.', sources: [1], who: 123, documents: 'bad' },
+    ],
+    missing: ['  Where to submit  ', '', 'Payment method', 'Contact person', 'Office hours', 'Exact fee', 'Extra sixth item', 'Where to submit'],
+  }, sentences);
+  assert.equal(out.applies_to.length, 2);
+  assert.equal(out.applies_to[0].unverified, false);
+  assert.equal(out.applies_to[1].unverified, true);
+  assert.equal(out.actions[0].who, 'Eligible candidates');
+  assert.deepEqual(out.actions[0].documents, ['Form B', 'Fee receipt']);
+  assert.equal(out.actions[1].who, '');
+  assert.deepEqual(out.actions[1].documents, []);
+  assert.deepEqual(out.missing, ['Where to submit', 'Payment method', 'Contact person', 'Office hours', 'Exact fee']);
 });
 test('deadline date validation keeps valid verified dates and clears invalid or invented ones', () => {
   const sentences = [

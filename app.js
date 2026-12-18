@@ -3,9 +3,48 @@ import * as sample from './sample.js';
 
 const $ = (id) => document.getElementById(id);
 const HEADINGS = {
-  en: { summary: 'What it means', deadlines: 'Deadlines', actions: 'What to do', none: 'None found in this notice.' },
-  ta: { summary: 'இதன் பொருள்', deadlines: 'கடைசி தேதிகள்', actions: 'செய்ய வேண்டியவை', none: 'இந்த அறிவிப்பில் எதுவும் இல்லை.' },
+  en: {
+    applies_to: 'Who this applies to',
+    summary: 'What it means',
+    deadlines: 'Deadlines',
+    actions: 'What to do',
+    missing: 'Not stated in this notice',
+    who: 'Who:',
+    docs: 'Documents:',
+    none: 'None found in this notice.',
+    noneMissing: 'No obvious missing details found.',
+  },
+  ta: {
+    applies_to: 'இது யாருக்குப் பொருந்தும்',
+    summary: 'இதன் பொருள்',
+    deadlines: 'கடைசி தேதிகள்',
+    actions: 'செய்ய வேண்டியவை',
+    missing: 'இந்த அறிவிப்பில் குறிப்பிடப்படாதவை',
+    who: 'யார்:',
+    docs: 'ஆவணங்கள்:',
+    none: 'இந்த அறிவிப்பில் எதுவும் இல்லை.',
+    noneMissing: 'குறிப்பிடப்படாத முக்கிய விவரங்கள் எதுவும் இல்லை.',
+  },
 };
+const CONSENT_KEY = 'clear-notice-ai-consent';
+let hasConsent = (() => {
+  try { return localStorage.getItem(CONSENT_KEY) === '1'; } catch { return false; }
+})();
+if (hasConsent) {
+  $('consent-check').checked = true;
+  $('consent-box').hidden = true;
+}
+function ensureConsent() {
+  if (hasConsent) return true;
+  if ($('consent-check').checked) {
+    hasConsent = true;
+    try { localStorage.setItem(CONSENT_KEY, '1'); } catch {}
+    return true;
+  }
+  $('status').textContent = 'Please tick the confirmation box above before sending a notice or photo to Google Gemini.';
+  $('consent-check').focus();
+  return false;
+}
 let current = null; // { text, language, result, isSample }
 const cache = new Map();
 
@@ -39,26 +78,75 @@ function downloadIcs(events, filename) {
 
 function render(text, lang, result) {
   stopSpeaking();
-  $('original').replaceChildren(...splitSentences(text).map((s) => el('li', { tabIndex: -1, textContent: s })));
+  const sentences = splitSentences(text);
+  $('original').replaceChildren(...sentences.map((s) => el('li', { tabIndex: -1, textContent: s })));
   const words = HEADINGS[lang];
   $('points').lang = lang;
-  $('points').replaceChildren(...['summary', 'deadlines', 'actions'].map((key) => {
-    const datedDeadlines = key === 'deadlines' ? result[key].filter((pt) => pt.date) : [];
-    const points = result[key].map((point) => {
+  $('points').replaceChildren(...['applies_to', 'summary', 'deadlines', 'actions', 'missing'].map((key) => {
+    if (key === 'missing') {
+      const items = (result.missing || []).map((m) => el('li', { textContent: m }));
+      return el(
+        'div',
+        { className: 'card card-missing' },
+        el('h3', { textContent: words.missing }),
+        el('p', {
+          className: 'hint missing-caption',
+          lang: 'en',
+          textContent: 'The AI could not find this in the notice. Check with the issuer; do not assume.',
+        }),
+        items.length ? el('ul', {}, ...items) : el('p', { textContent: words.noneMissing }),
+      );
+    }
+
+    const list = result[key] || [];
+    const datedDeadlines = key === 'deadlines' ? list.filter((pt) => pt.date) : [];
+    const points = list.map((point) => {
       const body = key === 'actions'
         ? el('label', {}, el('input', { type: 'checkbox' }), el('span', { className: 'text', textContent: point.text }))
         : el('span', { className: 'text', textContent: point.text });
+
+      const li = el('li', {}, body);
+
+      if (key === 'actions' && (point.who || point.documents?.length)) {
+        const meta = el('div', { className: 'action-meta' });
+        if (point.who) {
+          meta.append(el('p', { className: 'meta-line' }, el('strong', { textContent: `${words.who} ` }), document.createTextNode(point.who)));
+        }
+        if (point.documents?.length) {
+          meta.append(el('p', { className: 'meta-line' }, el('strong', { textContent: `${words.docs} ` }), document.createTextNode(point.documents.join(', '))));
+        }
+        li.append(meta);
+      }
+
       const controls = el('div', { className: 'point-actions' });
+      const statusBadge = point.unverified
+        ? el(
+            'span',
+            { className: 'verify-badge verify-warn', lang: 'en' },
+            el('span', { 'aria-hidden': 'true', textContent: '⚠' }),
+            document.createTextNode(' Check numbers against the source'),
+          )
+        : el(
+            'span',
+            { className: 'verify-badge verify-ok', lang: 'en' },
+            el('span', { 'aria-hidden': 'true', textContent: '✓' }),
+            document.createTextNode(' Source found'),
+          );
+      controls.append(statusBadge);
+
+      if (key === 'deadlines' && point.date) {
+        const dueLabel = daysUntilLabel(point.date);
+        if (dueLabel) {
+          controls.append(el('span', { className: 'due-badge', lang: 'en', textContent: dueLabel }));
+        }
+      }
+
       const button = el('button', { type: 'button', className: 'source', lang: 'en', textContent: 'Show source' });
       button.setAttribute('aria-label', `Show source for: ${point.text}`);
       button.onclick = () => highlight(point.sources);
       controls.append(button);
 
       if (key === 'deadlines' && point.date) {
-        const dueLabel = daysUntilLabel(point.date);
-        if (dueLabel) {
-          controls.prepend(el('span', { className: 'due-badge', lang: 'en', textContent: dueLabel }));
-        }
         const calBtn = el('button', {
           type: 'button',
           className: 'source cal-btn',
@@ -70,11 +158,31 @@ function render(text, lang, result) {
         controls.append(calBtn);
       }
 
-      const li = el('li', {}, body, controls);
-      if (point.unverified) li.append(el('strong', { className: 'warn', lang: 'en', textContent: 'Check the numbers against the source.' }));
+      li.append(controls);
+
+      const sourceQuotes = (point.sources || [])
+        .map((n) => (sentences[n - 1] ? el('li', { value: n, textContent: sentences[n - 1] }) : null))
+        .filter(Boolean);
+      if (sourceQuotes.length) {
+        li.append(el(
+          'details',
+          { className: 'source-details' },
+          el('summary', { lang: 'en', textContent: 'Original sentence' }),
+          el('ol', { className: 'source-quote' }, ...sourceQuotes),
+        ));
+      }
+
       return li;
     });
+
     const card = el('div', { className: key === 'deadlines' ? 'card card-deadlines' : 'card' }, el('h3', { textContent: words[key] }));
+    if (key === 'deadlines') {
+      card.append(el('p', {
+        className: 'hint deadline-note',
+        lang: 'en',
+        textContent: 'Verify before acting — check dates against the original notice.',
+      }));
+    }
     if (key === 'deadlines' && datedDeadlines.length >= 2) {
       const allBtn = el('button', {
         type: 'button',
@@ -93,6 +201,7 @@ function render(text, lang, result) {
 }
 
 async function explain(text, lang, isSample) {
+  if (!isSample && !ensureConsent()) return;
   let sentText = text;
   let maskMsg = '';
   if (!isSample) {
@@ -143,7 +252,7 @@ $('speak').onclick = () => {
   if (lang === 'ta' && voices.length && !voice) {
     return ($('status').textContent = 'This device has no Tamil voice installed.');
   }
-  const words = [...$('points').querySelectorAll('h3, .text, p')].map((n) => n.textContent);
+  const words = [...$('points').querySelectorAll('h3, .text, .meta-line, .card-missing li, .card > p')].map((n) => n.textContent);
   words.forEach((w, i) => {
     const u = new SpeechSynthesisUtterance(w);
     u.lang = lang === 'ta' ? 'ta-IN' : 'en-IN';
@@ -330,6 +439,7 @@ $('photo').onchange = async (e) => {
     $('status').textContent = 'Please choose an image file (for example JPG or PNG).';
     return;
   }
+  if (!ensureConsent()) return;
 
   $('status').textContent = 'Reading text from your photo…';
   input.disabled = true;

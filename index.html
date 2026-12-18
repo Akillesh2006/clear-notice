@@ -67,6 +67,13 @@
       <p id="hint" class="hint">Up to 6000 characters. Text is sent to Google's Gemini AI. Emails, phone numbers and IDs are hidden automatically before sending, though masking is not perfect.</p>
       <textarea id="notice" rows="8" maxlength="6000" aria-describedby="hint" required placeholder="Paste an official circular, hostel notice, exam update, or scholarship letter here..."></textarea>
 
+      <div id="consent-box" class="consent-box">
+        <label class="consent-label">
+          <input type="checkbox" id="consent-check">
+          <span>Before sending to Google Gemini: emails, phone numbers and IDs are masked automatically, but masking can miss details. Avoid confidential documents.</span>
+        </label>
+      </div>
+
       <div class="form-actions">
         <fieldset class="lang-group">
           <legend>Explain in</legend>
