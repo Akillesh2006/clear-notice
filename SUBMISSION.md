@@ -4,10 +4,12 @@
 
 **Audience:** Students with dyslexia or ADHD, second-language readers, Tamil-first readers.
 
-**Solution:** Paste a notice and get what it means, what is due and what to do. Each point links back to its source sentence, so the reader can check the AI.
+**Solution:** Paste a notice or upload a photo of one, and get what it means, what is due, and a step-by-step to-do list in English or Tamil. Each point links back to its source sentence so the reader can check the AI, and verified deadlines export as `.ics` calendar reminders.
 
-**Accessibility:** Keyboard operation, labelled controls, read aloud, easy-reading layout, dark mode. An automated axe scan of the example view found no violations.
+**Privacy:** Before simplifying, the browser automatically masks emails, phone numbers, Aadhaar-style numbers, and 9+ digit IDs with placeholders (while keeping dates and Rs. amounts readable).
 
-**Built with:** HTML, CSS, JavaScript, Vercel, Google Gemini API, Web Speech API. Built with help from an AI assistant.
+**Accessibility:** Keyboard-operable reading settings dialog (text size, line and letter spacing, System / Atkinson Hyperlegible / OpenDyslexic fonts, 5 high-contrast background tints, and Reduce motion), 44px touch targets, 3px focus outlines, read aloud, and a responsive two-column source-verification layout. Automated `axe-core` checks across light, dark, and tinted themes passed with zero violations.
+
+**Built with:** HTML, CSS, vanilla JavaScript ES modules, Vercel serverless functions, Google Gemini API, Web Speech API. Built with help from an AI assistant.
 
 **Links:** live site: ____  source: ____  video: ____

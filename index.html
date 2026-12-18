@@ -3,45 +3,181 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clear Notice: understand any notice</title>
+<title>Clear Notice — Understand any official notice</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic/index.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header>
-  <h1>Clear Notice</h1>
-  <p>Paste a confusing notice. Get what it means, when it is due and what to do.</p>
+
+<header class="site-header">
+  <div class="container">
+    <div class="topbar">
+      <p class="eyebrow">Plain-language notice reader</p>
+      <button type="button" id="settings-btn" class="btn-secondary" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings-dialog">Reading settings</button>
+    </div>
+
+    <div class="hero">
+      <div class="hero-copy">
+        <h1>Clear Notice</h1>
+        <p class="lead">Turn dense college and government notices into a plain summary, real deadlines, and a step-by-step checklist.</p>
+        <div class="hero-actions">
+          <button type="button" id="sample" class="primary">Try an example</button>
+          <a class="btn-link" href="#notice">Paste your own notice</a>
+        </div>
+      </div>
+
+      <aside class="hero-demo" aria-label="Before and after example">
+        <div class="demo-block demo-before">
+          <span class="demo-tag">Before</span>
+          <p>&ldquo;Students are required to submit the internship completion certificate along with a two-page report to their respective class advisors on or before 8 January 2027.&rdquo;</p>
+        </div>
+        <div class="demo-block demo-after">
+          <span class="demo-tag">After</span>
+          <p><strong>8 January 2027:</strong> give your certificate and report to your class advisor.</p>
+        </div>
+      </aside>
+    </div>
+
+    <ol class="steps" aria-label="How it works">
+      <li><span class="step-num" aria-hidden="true">1</span> Paste or photo</li>
+      <li><span class="step-num" aria-hidden="true">2</span> Choose language</li>
+      <li><span class="step-num" aria-hidden="true">3</span> Read, listen, add to calendar</li>
+    </ol>
+  </div>
 </header>
-<main id="main">
-  <form id="form">
-    <label for="notice">Notice text</label>
-    <p id="hint" class="hint">Up to 6000 characters. Remove private details first: the text is sent to Google's Gemini AI.</p>
-    <textarea id="notice" rows="10" maxlength="6000" aria-describedby="hint" required></textarea>
-    <div class="row">
-      <fieldset>
-        <legend>Explain in</legend>
-        <label><input type="radio" name="language" value="en" checked> English</label>
-        <label><input type="radio" name="language" value="ta"> <span lang="ta">தமிழ்</span></label>
-      </fieldset>
-      <button type="submit" class="primary">Make it clear</button>
-      <button type="button" id="sample">Try an example</button>
-    </div>
-  </form>
 
-  <p id="status" role="status"></p>
+<main id="main" class="container">
+  <section class="input-card" aria-labelledby="input-title">
+    <h2 id="input-title" class="section-title">Your notice</h2>
+    <form id="form">
+      <div class="photo-row">
+        <span class="photo-field">
+          <input id="photo" type="file" accept="image/*" class="sr-only" aria-describedby="photo-hint">
+          <label for="photo" class="btn-secondary">Upload a photo of the notice</label>
+        </span>
+        <span id="photo-hint" class="hint">Take a photo or choose an image. Photos are sent to Google's Gemini AI.</span>
+      </div>
 
-  <section id="output" hidden aria-labelledby="output-title">
-    <h2 id="output-title" tabindex="-1">Your clear version</h2>
-    <p class="hint">AI can be wrong. Press "Show source" to check a point against the notice.</p>
-    <div class="row">
-      <button type="button" id="speak">Read aloud</button>
-      <button type="button" id="easy" aria-pressed="false">Easy reading</button>
+      <label for="notice" class="field-label">Notice text</label>
+      <p id="hint" class="hint">Up to 6000 characters. Text is sent to Google's Gemini AI. Emails, phone numbers and IDs are hidden automatically before sending, though masking is not perfect.</p>
+      <textarea id="notice" rows="8" maxlength="6000" aria-describedby="hint" required placeholder="Paste an official circular, hostel notice, exam update, or scholarship letter here..."></textarea>
+
+      <div class="form-actions">
+        <fieldset class="lang-group">
+          <legend>Explain in</legend>
+          <div class="lang-choices">
+            <label class="choice"><input type="radio" name="language" value="en" checked> English</label>
+            <label class="choice"><input type="radio" name="language" value="ta"> <span lang="ta">தமிழ்</span></label>
+          </div>
+        </fieldset>
+        <button type="submit" class="primary">Make it clear</button>
+      </div>
+    </form>
+  </section>
+
+  <p id="status" class="status" role="status"></p>
+
+  <section id="output" class="output" hidden aria-labelledby="output-title">
+    <div class="output-head">
+      <div>
+        <h2 id="output-title" tabindex="-1">Your clear version</h2>
+        <p class="hint">Press &ldquo;Show source&rdquo; to check any point against the exact sentence in the notice.</p>
+      </div>
+      <button type="button" id="speak" class="btn-secondary">Read aloud</button>
     </div>
-    <div id="points"></div>
-    <h3>Original notice</h3>
-    <ol id="original"></ol>
+
+    <div class="results-grid">
+      <div id="clear-panel" class="clear-panel">
+        <div id="points"></div>
+      </div>
+      <aside id="original-panel" class="original-panel" aria-labelledby="original-title">
+        <h3 id="original-title">Original notice</h3>
+        <p class="hint">Numbered sentences from your notice. Highlighted when you press &ldquo;Show source&rdquo;.</p>
+        <ol id="original" class="original-list"></ol>
+      </aside>
+    </div>
   </section>
 </main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p><strong>Who is this for?</strong> Students with dyslexia or ADHD, second-language readers, and Tamil-first readers.</p>
+    <p class="hint">AI can be wrong — always check the source sentences before acting on a notice.</p>
+  </div>
+</footer>
+
+<dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+  <div class="settings-head">
+    <h2 id="settings-title">Reading settings</h2>
+    <button type="button" id="settings-close" class="btn-secondary">Close</button>
+  </div>
+  <p class="hint">Adjust text, spacing, font, colours and motion. Saved on this device.</p>
+
+  <div class="settings-presets">
+    <button type="button" id="preset-easy" class="btn-secondary">Preset: Easy reading</button>
+    <button type="button" id="settings-reset" class="btn-secondary">Reset defaults</button>
+  </div>
+
+  <div class="settings-grid">
+    <fieldset class="setting-group">
+      <legend>Text size</legend>
+      <div class="choice-row">
+        <label class="choice"><input type="radio" name="opt-size" value="sm"> Small</label>
+        <label class="choice"><input type="radio" name="opt-size" value="md" checked> Standard</label>
+        <label class="choice"><input type="radio" name="opt-size" value="lg"> Large</label>
+        <label class="choice"><input type="radio" name="opt-size" value="xl"> Extra large</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="setting-group">
+      <legend>Line spacing</legend>
+      <div class="choice-row">
+        <label class="choice"><input type="radio" name="opt-line" value="normal" checked> Normal</label>
+        <label class="choice"><input type="radio" name="opt-line" value="relaxed"> Relaxed</label>
+        <label class="choice"><input type="radio" name="opt-line" value="wide"> Wide</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="setting-group">
+      <legend>Letter spacing</legend>
+      <div class="choice-row">
+        <label class="choice"><input type="radio" name="opt-letter" value="normal" checked> Normal</label>
+        <label class="choice"><input type="radio" name="opt-letter" value="slight"> Slightly wide</label>
+        <label class="choice"><input type="radio" name="opt-letter" value="wide"> Wide</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="setting-group">
+      <legend>Font</legend>
+      <div class="choice-row">
+        <label class="choice"><input type="radio" name="opt-font" value="system" checked> System default</label>
+        <label class="choice"><input type="radio" name="opt-font" value="atkinson"> Atkinson Hyperlegible</label>
+        <label class="choice"><input type="radio" name="opt-font" value="opendyslexic"> OpenDyslexic</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="setting-group">
+      <legend>Background tint</legend>
+      <div class="choice-row">
+        <label class="choice"><input type="radio" name="opt-tint" value="default" checked> Default</label>
+        <label class="choice"><input type="radio" name="opt-tint" value="cream"> Cream</label>
+        <label class="choice"><input type="radio" name="opt-tint" value="blue"> Light blue</label>
+        <label class="choice"><input type="radio" name="opt-tint" value="green"> Light green</label>
+        <label class="choice"><input type="radio" name="opt-tint" value="dark"> Dark</label>
+      </div>
+    </fieldset>
+
+    <div class="setting-group">
+      <label class="motion-toggle"><input type="checkbox" id="opt-motion"> Reduce motion</label>
+    </div>
+  </div>
+</dialog>
+
 <script type="module" src="app.js"></script>
 </body>
 </html>

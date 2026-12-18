@@ -7,16 +7,25 @@ const item = {
   properties: { text: { type: 'STRING' }, sources: { type: 'ARRAY', items: { type: 'INTEGER' } } },
   required: ['text', 'sources'],
 };
+const deadlineItem = {
+  type: 'OBJECT',
+  properties: { ...item.properties, date: { type: 'STRING' } },
+  required: ['text', 'sources'],
+};
 const schema = {
   type: 'OBJECT',
-  properties: Object.fromEntries(['summary', 'deadlines', 'actions'].map((k) => [k, { type: 'ARRAY', items: item }])),
+  properties: {
+    summary: { type: 'ARRAY', items: item },
+    deadlines: { type: 'ARRAY', items: deadlineItem },
+    actions: { type: 'ARRAY', items: item },
+  },
   required: ['summary', 'deadlines', 'actions'],
 };
 
 const prompt = (language, sentences) => `You rewrite official notices for readers who find them hard to follow.
 Write in ${language === 'ta' ? 'simple, everyday Tamil' : 'plain English'}. Use short sentences and common words.
 - summary: 2 to 4 points saying what the notice is about and who it affects.
-- deadlines: every date or time limit, with what is due then. Empty if there is none.
+- deadlines: every date or time limit, with what is due then. Empty if there is none. For each deadline, include "date" as "YYYY-MM-DD" ONLY if the exact day, month and year are stated or clearly implied in the cited sentences; otherwise use "". Never guess a date or year.
 - actions: what the reader must do, in order. Empty if there is nothing to do.
 For every point, list in "sources" the numbers of the sentences it came from.
 Never add facts. Keep dates, amounts and names exactly as written.

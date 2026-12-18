@@ -2,27 +2,33 @@
 
 Turns a confusing official notice into a plain summary, deadlines and a to-do list, in English or Tamil.
 
-**For:** students with dyslexia or ADHD, second-language readers and anyone who finds formal notices hard.
+**For:** students with dyslexia or ADHD, second-language readers, Tamil-first readers, and anyone who finds formal notices hard.
 
 ## Features
-- Every point links to the sentence it came from
-- Numbers that are not in the source sentence are flagged (digits only; month names are not checked)
-- Read aloud, easy-reading layout, keyboard friendly, light and dark themes
-- A prepared example that works without the AI
+- **Photo upload (OCR):** take or upload a photo of a printed notice; it is resized in the browser and sent to `/api/extract` so you can review and fix text before simplifying
+- **Source links & number checks:** every point links to the sentence it came from; numbers not found in the cited sentence are flagged
+- **Deadlines & calendar export:** exact verified dates show a countdown (`X days left`, `Today`, `Passed`) and export as `.ics` calendar reminders (with a 1-day-before alert)
+- **Automatic privacy masking:** emails, Indian phone numbers, 12-digit Aadhaar-style numbers, and 9+ digit IDs are replaced with placeholders in the browser before `/api/simplify` is called (masking is automatic but not perfect)
+- **Reading settings:** accessible dialog with 4 text sizes, line spacing, letter spacing, fonts (System default, Atkinson Hyperlegible, OpenDyslexic), 5 colour tints (Default, Cream, Light blue, Light green, Dark), and Reduce motion, saved in `localStorage`
+- **Read aloud & example mode:** Web Speech API read-aloud, keyboard-friendly two-column layout on desktop, and a prepared example that works without AI
+
+## Endpoints
+- `POST /api/simplify` — accepts `{ text, language }` (`en` or `ta`), calls Google Gemini with a structured JSON schema, and returns `{ summary, deadlines, actions }`.
+- `POST /api/extract` — accepts `{ image, mimeType }` (base64 image), calls Google Gemini to transcribe all text verbatim, and returns `{ text }`.
+
+Both endpoints read `GEMINI_API_KEY` (and optional `GEMINI_MODEL`) from server environment variables. Never put the key in client code or commit it.
 
 ## Run it online (Vercel)
-1. Push these files to a new GitHub repository.
+1. Push these files to a GitHub repository.
 2. In Vercel, choose Add New > Project and import the repository (framework: Other).
 3. Add the environment variable `GEMINI_API_KEY` (create the key in Google AI Studio).
 4. Deploy. Optional: set `GEMINI_MODEL` to pick another model.
 
-Never put the key in the code or commit it.
-
 ## Tests
-`npm test`
+`npm test` (runs `node --test` on `notice.test.js`, covering sentence splitting, source/number/date verification, `.ics` generation, privacy masking, and `/api/extract` request validation).
 
 ## Tech
-HTML, CSS, JavaScript, Vercel serverless function, Google Gemini API, Web Speech API.
+HTML, CSS, vanilla JavaScript ES modules, Vercel serverless functions, Google Gemini API, Web Speech API.
 
 ## Limits
-AI output can be wrong; check it against the source. Tamil read-aloud needs a Tamil voice on the device. Pasted text is sent to Google, so leave out private details.
+AI output and photo transcription can be wrong; always check the source sentences. Tamil read-aloud needs a Tamil voice on the device. Automatic privacy masking does not catch every possible detail, and notice text or photos are sent to Google's Gemini API.
